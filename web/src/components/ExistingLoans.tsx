@@ -13,6 +13,11 @@ import { PaymentList } from "./PaymentList";
 
 const PAGE_SIZE_OPTIONS = [1, 5, 10];
 
+interface InterestRateFilter {
+  min: number | null
+  max: number | null
+}
+
 export const ExistingLoans: React.FC = () => {
   const [limit, setLimit] = useState<number>(PAGE_SIZE_OPTIONS[1]);
   const { goToNextPage, goToPreviousPage, cursor, resetPagination } = usePagination();
@@ -21,7 +26,7 @@ export const ExistingLoans: React.FC = () => {
   // filter UI state
   const [showFilters, setShowFilters] = useState<boolean>(false);
   const [nameFilter, setNameFilter] = useState<string | null>(null);
-  const [interestRateFilter, setInterestRateFilter] = useState<string | null>(
+  const [interestRateFilter, setInterestRateFilter] = useState<InterestRateFilter | null>(
     null
   );
   const [dueDateFilter, setDueDateFilter] = useState<string | null>(null); // yyyy-mm-dd
@@ -36,12 +41,7 @@ export const ExistingLoans: React.FC = () => {
     if (nameFilter?.trim().length) filter.name = nameFilter.trim();
 
     // Filter for the interest rate
-    if (
-      interestRateFilter?.trim().length &&
-      !Number.isNaN(Number(interestRateFilter))
-    ) {
-      // backend expects Float (use <= semantics); convert percent input to number
-      filter.interestRate = Number(interestRateFilter);
+    if (interestRateFilter) {
     }
 
     // Filter for the due date
@@ -68,6 +68,11 @@ export const ExistingLoans: React.FC = () => {
     setDueDateFilter(null);
     setAppliedFilter(undefined);
     resetPagination();
+  };
+
+  const getValue = (val: string) => {
+    if(isNaN(Number(val)) || Number(val) < 0) return 0
+    return Number(val)
   };
 
   const { data, loading, error } = useQuery<LoansQuery, LoansQueryVariables>(
@@ -192,6 +197,23 @@ export const ExistingLoans: React.FC = () => {
           }}
         >
           <div className="modal scrollable-modal">
+            <input type="number" name="min_interest_rate" onChange={(e) => {
+              setInterestRateFilter((prev) => {
+                return {
+                  max: prev?.max ?? null,
+                  min: getValue(e.target.value)
+                }
+              });
+            }} />
+            <input type="number" name="max_interest_rate" onChange={(e) => {
+              setInterestRateFilter((prev) => {
+                return {
+                  min: prev?.min ?? null,
+                  max: getValue(e.target.value)
+                }
+              });
+            }} />
+
             <PaymentList loan={selectedLoan} />
             <button
               className="modal-close"
