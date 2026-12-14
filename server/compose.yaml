@@ -1,4 +1,4 @@
-name: numida
+name: loan-management
 
 services:
   server:
@@ -6,5 +6,5 @@ services:
       context: .
     ports:
       - 2024:5000
-    environment:
-      - ./server/.env
+    env_file:
+      - .env

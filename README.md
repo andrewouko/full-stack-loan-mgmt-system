@@ -1,127 +1,37 @@
-# Simple Loan Management System
+# Loan management system
 
-A full-stack loan management application with a Python/Flask backend and React/TypeScript frontend.
+See loans, their repayments, and which ones are on time, late or in default. Flask and GraphQL behind, React in front.
 
-## Overview
+## The rules
 
-This application allows users to:
+| Paid | Status |
+|---|---|
+| Up to 5 days after the due date | On time |
+| 6 to 30 days after | Late |
+| More than 30 days after | Defaulted |
+| Not yet | Unpaid |
 
-- View loans with filtering and pagination
-- Track loan payment statuses (On Time, Late, Defaulted, Unpaid)
-- Add new payments to existing loans
-- Calculate loan details
+The status is worked out when you ask for it, from the two dates. It's never stored, so it can't go stale.
 
-## Tech Stack
-
-| Layer | Technologies |
-|-------|--------------|
-| **Backend** | Python 3.9+, Flask, Strawberry GraphQL |
-| **Frontend** | React 18, TypeScript, Vite, Apollo Client |
-| **Data** | In-memory store (repository pattern for future DB support) |
-| **Testing** | pytest (backend), GraphQL Codegen (type safety) |
-
-## Project Structure Overview
-
-```text
-full-stack/
-├── server/          # Python Flask backend
-│   ├── app.py       # Entry point
-│   ├── schema.py    # GraphQL schema
-│   ├── services.py  # Business logic
-│   ├── datastore.py # Data access layer
-│   └── tests/       # pytest tests
-├── web/             # React frontend
-│   ├── src/
-│   │   ├── components/   # React components
-│   │   ├── graphql/      # GraphQL operations
-│   │   ├── hooks/        # Custom hooks
-│   │   └── __generated__/ # Generated types
-│   └── codegen.ts   # GraphQL Codegen config
-└── README.md        # This file
-```
-
-## Quick Start
-
-### 1. Start the Backend
+## Run it
 
 ```bash
-cd server
-docker compose up --build
+cp server/.env.example server/.env
+(cd server && docker compose up --build)    # http://localhost:2024
+cd web && npm install && npm run dev            # http://localhost:5173
 ```
 
-Server available at: http://localhost:2024
+Backend tests: `cd server && pip install -r requirements.txt && pytest`
 
-> Or run locally with Python — see [Server README](server/README.md)
+## Worth a look
 
-### 2. Start the Frontend
+- **Types from end to end:** the GraphQL schema is written in typed Python (Strawberry), and the React types are generated from it. Change a field and the frontend stops compiling.
+- **Swappable storage:** the business rules only know about a small data store interface. Today it's in memory.
+- **Paging:** lists use a cursor and a limit instead of page numbers.
 
-```bash
-cd web
-npm install
-npm run dev
-```
+## Known limits
 
-App available at: http://localhost:5173
+- Data is in memory, so restarting the server resets it. PostgreSQL is the next step.
+- No sign-in, and no frontend tests yet.
 
-## API Endpoints
-
-### GraphQL (`/graphql`)
-
-| Query | Description |
-|-------|-------------|
-| `loans` | Get paginated loans with optional filters |
-| `loan(loanId)` | Get a single loan by ID |
-| `loanPayments(loanId)` | Get payment history with status |
-
-### REST
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `GET` | `/` | Health check |
-| `POST` | `/payment` | Add a new payment |
-
-## Payment Status Logic
-
-| Status | Condition | Color |
-|--------|-----------|-------|
-| **On Time** | Paid within 5 days of due date | 🟢 Green |
-| **Late** | Paid 6-30 days after due date | 🟠 Orange |
-| **Defaulted** | Paid 30+ days after due date | 🔴 Red |
-| **Unpaid** | No payment date | ⚪ Gray |
-
-## Documentation
-
-- **[Server README](server/README.md)** — Backend setup, architecture, API docs, testing
-- **[Web README](web/README.md)** — Frontend setup, components, GraphQL Codegen, patterns
-
-## Development
-
-### Running Tests (Backend)
-
-```bash
-cd server
-pytest
-```
-
-### Regenerating GraphQL Types (Frontend)
-
-```bash
-cd web
-npm run compile
-```
-
-## Architecture Highlights
-
-- **Repository Pattern** — Abstracted data access for easy DB swap
-- **Dependency Injection** — Container pattern for testability
-- **Type Safety** — Strawberry GraphQL (backend) + GraphQL Codegen (frontend)
-- **Cursor Pagination** — Scalable pagination with `cursor` + `limit`
-
-## Future Improvements
-
-- [ ] PostgreSQL database integration
-- [ ] JWT authentication
-- [ ] Unit tests for frontend (Vitest + RTL)
-- [ ] E2E tests (Cypress)
-
----
+More detail: [server](server/README.md) and [web](web/README.md)

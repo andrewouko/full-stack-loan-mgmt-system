@@ -5,6 +5,7 @@ Flask==3.0.3
 Flask-RESTful==0.3.10
 Flask-Cors==5.0.1
 strawberry-graphql==0.283.3
+graphql-core<3.3  # newer versions break this Strawberry release
 importlib_metadata==8.2.0
 itsdangerous==2.2.0
 Jinja2==3.1.4
